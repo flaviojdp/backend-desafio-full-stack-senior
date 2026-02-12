@@ -1,0 +1,3 @@
+2026-02-12 09:56:32.647511-04:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "DISCIPLINA" not found (this database is empty); SQL statement:
+select d1_0.id,d1_0.descricao from disciplina d1_0 [42104-240]
