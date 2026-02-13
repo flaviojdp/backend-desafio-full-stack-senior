@@ -31,13 +31,21 @@ public class NotasLancadas {
         );
     }
 
-    public Map<Long, Map<Long, Nota>> getNotas() {
-        return notas;
+    public static NotasLancadas fromList(List<Nota> notasEntity) {
+        Map<Long, Map<Long, Nota>> mapa = notasEntity.stream()
+                .collect(Collectors.groupingBy(
+                        n -> n.getAluno().getId(),
+                        Collectors.toMap(
+                                n -> n.getAvaliacao().getId(),
+                                n -> n,
+                                (existente, novo) -> existente // Merge function para evitar duplicatas acidentais
+                        )
+                ));
+        return new NotasLancadas(mapa);
     }
 
-    public BigDecimal getNota(Long alunoId, Long avaliacaoId) {
-        return Optional.ofNullable(notas.getOrDefault(alunoId, Map.of()).get(avaliacaoId))
-                .map(n -> n.getValor())
-                .orElse(null);
+    public Optional<Nota> buscarNota(Long alunoId, Long avaliacaoId) {
+        return Optional.ofNullable(notas.get(alunoId))
+                .map(mapaAvaliacoes -> mapaAvaliacoes.get(avaliacaoId));
     }
 }

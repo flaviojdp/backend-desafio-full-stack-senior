@@ -5,9 +5,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface NotaRepository extends JpaRepository<Nota, Long> {
-    List<Nota> findByAlunoIdAndAvaliacaoId(Long alunoId, Long avaliacaoId);
+    Optional<Nota> findByAlunoIdAndAvaliacaoId(Long alunoId, Long avaliacaoId);
 
     @Query("""
                 SELECT n
@@ -15,9 +16,13 @@ public interface NotaRepository extends JpaRepository<Nota, Long> {
                 WHERE n.aluno.id IN :alunoIds
                   AND n.avaliacao.disciplina.id = :disciplinaId
             """)
-    List<Nota> findByAlunosAndDisciplina(
-            List<Long> alunoIds,
-            Long disciplinaId
-    );
+    List<Nota> findByAlunosAndDisciplina(List<Long> alunoIds, Long disciplinaId);
 
+    @Query("""
+                SELECT n
+                FROM Nota n
+                WHERE n.aluno.id IN :alunoIds
+                  AND n.avaliacao.id IN :avaliacaoIds
+            """)
+    List<Nota> findByAlunosAndAvaliacoes(List<Long> alunoIds, List<Long> avaliacaoIds);
 }

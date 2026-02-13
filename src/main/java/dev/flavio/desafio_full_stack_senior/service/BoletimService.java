@@ -47,7 +47,9 @@ public class BoletimService {
                     List<BoletimOutput.Nota> notasDto = avaliacoes.stream().map(
                             av -> {
                                 return new BoletimOutput.Nota(
-                                        notasPorAluno.getNota(at.getAluno().getId(), av.id()),
+                                        notasPorAluno.buscarNota(at.getAluno().getId(), av.id())
+                                                .map(Nota::getValor)
+                                                .orElse(null),
                                         av.nome()
                                 );
                             }
