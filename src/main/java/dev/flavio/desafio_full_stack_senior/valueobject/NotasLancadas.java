@@ -2,10 +2,11 @@ package dev.flavio.desafio_full_stack_senior.valueobject;
 
 import dev.flavio.desafio_full_stack_senior.model.Nota;
 
-import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class NotasLancadas {
@@ -44,8 +45,24 @@ public class NotasLancadas {
         return new NotasLancadas(mapa);
     }
 
-    public Optional<Nota> buscarNota(Long alunoId, Long avaliacaoId) {
+    public Nota buscarNota(Long alunoId, Long avaliacaoId) {
         return Optional.ofNullable(notas.get(alunoId))
-                .map(mapaAvaliacoes -> mapaAvaliacoes.get(avaliacaoId));
+                .map(mapaAvaliacoes -> mapaAvaliacoes.get(avaliacaoId))
+                .orElse(null);
+    }
+
+    public List<Nota> notasApagar(List<NotaChave> chavesParaManter) {
+        Set<NotaChave> idsManter = new HashSet<>(chavesParaManter);
+        return notas.values().stream()
+                .flatMap(mapaAvaliacoes -> mapaAvaliacoes.values().stream())
+                .filter(nota -> {
+                    NotaChave chaveExistente = new NotaChave(nota.getAluno().getId(), nota.getAvaliacao().getId());
+                    return !idsManter.contains(chaveExistente);
+                })
+                .collect(Collectors.toList());
+
+    }
+
+    public record NotaChave(Long alunoId, Long avaliacaoId) {
     }
 }
